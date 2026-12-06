@@ -17,7 +17,8 @@ Tudo que é comercial fica em **`src/config/site.ts`**:
 | `contato.whatsapp` | Número com DDI+DDD, só dígitos (ex.: `5511999998888`). Vazio = o WhatsApp abre para o cliente escolher o contato. |
 | `contato.*`, `redes` | Instagram, cidade, área de entrega, horários, antecedência. |
 | `cardapio` | Sabores, descrições, `preco` (`null` = "Valor sob consulta"), `disponibilidade` (`null` = sem selo), imagem. |
-| `natal` | Campanha do Cookietone: `modo`, datas, sabores, formatos de presente, prazo. |
+| `combos` | Combos do catálogo: itens, preço e preço "de" (riscado), fotos em miniatura. |
+| `natal` | Campanha do Cookietone: `modo`, datas, sabores (com foto e preço), formatos, boxes de cookies, aviso de antecedência. |
 | `mensagens` | Textos pré-preenchidos enviados ao WhatsApp. |
 
 Textos entre colchetes (`[A DEFINIR]`, `[Sabor 2 — a definir]` …) são **placeholders**: substitua antes de divulgar.
@@ -32,11 +33,14 @@ Textos entre colchetes (`[A DEFINIR]`, `[Sabor 2 — a definir]` …) são **pla
 
 Com a campanha desligada somem: a seção, o link "Cookietone" do menu/rodapé e o botão "Ver o Cookietone".
 
-## Imagens provisórias
+## Fotos
 
-Arquivos `public/images/provisorio-*` e as texturas usadas nos frames vieram das referências enviadas
-(algumas de terceiros). Em desenvolvimento elas aparecem com o selo "Imagem provisória".
-Troque por fotos próprias antes de publicar. A foto real do cookie Beni é `beni-ninho-nutella.webp`.
+- `public/images/produtos/`: recortes das fotos do catálogo do WhatsApp (originais em
+  `scripts/frames/source/catalogo/`).
+- `public/images/natal/`: recortes do cardápio de Natal 2026
+  (`scripts/frames/source/catalogo/cardapio-natal-2026.pdf`).
+
+Para trocar uma foto, substitua o arquivo mantendo o nome ou altere o caminho em `src/config/site.ts`.
 
 ## Animações de abertura
 
@@ -87,12 +91,11 @@ então um render novo nunca fica preso no cache dos visitantes.
 A revelação do Cookietone é um zoom controlado pelo scroll sobre a foto `natal.imagemAberto`
 (`public/images/cookietone-aberto.webp`). Para trocar, basta substituir a imagem ou o caminho na config.
 
-`scripts/frames/make_assets.py` gera logo transparente, fotos do cardápio e a imagem de Open Graph.
+`scripts/frames/make_assets.py` gera o logo transparente, os ícones e a imagem de Open Graph.
 
 ## Acessibilidade e movimento
 
-- `prefers-reduced-motion` é respeitado: sem pin, sem scroll suave, com imagens estáticas no lugar das sequências.
-- Para testar: `?motion=reduce` força o modo reduzido e `?motion=full` força as animações.
+- As animações rodam sempre, inclusive com "reduzir movimento" ligado no sistema (`data-motion="full"` fixo em `layout.tsx`).
 - Navegação por teclado, link "Pular para o conteúdo", rótulos ARIA nos canvas e formulário com `label`s.
 
 ## SEO

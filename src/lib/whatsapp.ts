@@ -31,14 +31,14 @@ export function mensagemCookietone(p: PedidoCookietone): string {
     "Olá, Beni Cookies! 🎄",
     "Quero encomendar meu *Cookietone*:",
     "",
-    `• Sabor: ${p.sabor}`,
+    ...(p.sabor ? [`• Sabor: ${p.sabor}`] : []),
     `• Formato: ${p.formato}`,
     `• Quantidade: ${p.quantidade}`,
     `• ${p.entrega}${p.data ? ` em ${formatarData(p.data)}` : ""}`,
   ];
   if (p.cartao?.trim()) linhas.push(`• Mensagem para o cartão: "${p.cartao.trim()}"`);
   if (p.nome?.trim()) linhas.push("", `Meu nome: ${p.nome.trim()}`);
-  linhas.push("", "Pode me confirmar valores e disponibilidade? ✨");
+  linhas.push("", "Pode me confirmar a disponibilidade? ✨");
   return linhas.join("\n");
 }
 

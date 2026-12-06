@@ -29,16 +29,16 @@ export function FinalCta({ campanhaAtiva }: { campanhaAtiva: boolean }) {
 
   const e = c.endereco;
   const info = [
-    { k: "Atendimento", v: c.horario },
-    { k: "Onde estamos", v: `${e.rua} · ${e.cidade} – ${e.uf}` },
-    { k: "Entregas", v: c.areaEntrega },
-    { k: "Encomendas", v: c.antecedencia },
+    { k: "Onde estamos", v: `${e.rua} · ${e.bairro}, ${e.cidade} – ${e.uf}` },
+    { k: "Retirada e entregas", v: c.areaEntrega },
+    { k: "Antecedência", v: c.antecedencia },
+    { k: "Pagamento", v: c.pagamento },
   ].filter((i) => DEV || !isPlaceholder(i.v));
 
   return (
     <section ref={root} id="pedidos" aria-labelledby="cta-titulo" className="relative min-h-[100svh] overflow-hidden bg-cacau text-creme">
       <div className="cta-media absolute inset-0 overflow-hidden">
-        <Image src="/images/provisorio-cookie-maos.webp" alt="" fill sizes="100vw" className="cta-img object-cover object-[50%_40%]" />
+        <Image src="/images/produtos/nuteninho-cta.webp" alt="" fill sizes="100vw" className="cta-img object-cover object-[50%_45%]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,18,12,0.55)_0%,rgba(30,18,12,0.35)_40%,rgba(30,18,12,0.92)_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_20%_80%,rgba(30,18,12,0.8),transparent)]" />
       </div>

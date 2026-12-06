@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { site, type Produto } from "@/config/site";
+import { site, type Combo, type Produto } from "@/config/site";
 import { gsap, MQ, useGSAP } from "@/lib/gsap";
 import { formatarPreco, whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "./icons";
@@ -99,6 +99,54 @@ function Card({ p, index }: { p: Produto; index: number }) {
   );
 }
 
+function ComboCard({ c }: { c: Combo }) {
+  const unica = c.fotos.length === 1;
+  return (
+    <article className="combo-card flex flex-col rounded-[2rem] border border-chocolate/10 bg-white/55 p-6 shadow-[0_30px_70px_-45px_rgba(58,33,22,0.55)] md:p-8" aria-labelledby={`combo-${c.id}`}>
+      <div className="flex items-center" aria-hidden>
+        {unica ? (
+          <div className="relative h-24 w-24 overflow-hidden rounded-2xl ring-4 ring-creme">
+            <Image src={c.fotos[0]} alt="" fill sizes="96px" className="object-cover" />
+          </div>
+        ) : (
+          c.fotos.map((f, i) => (
+            <div key={f} className="relative -ml-3 h-16 w-16 overflow-hidden rounded-full ring-4 ring-creme first:ml-0 md:h-[4.5rem] md:w-[4.5rem]" style={{ zIndex: c.fotos.length - i }}>
+              <Image src={f} alt="" fill sizes="72px" className="object-cover" />
+            </div>
+          ))
+        )}
+      </div>
+      <h3 id={`combo-${c.id}`} className="font-display mt-6 text-[1.7rem] font-[380] leading-tight text-chocolate">
+        {c.nome}
+      </h3>
+      <p className="mt-2 text-chocolate/70">{c.descricao}</p>
+      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Itens do combo">
+        {c.itens.map((i) => (
+          <li key={i} className="rounded-full border border-marca/25 px-3 py-1 text-xs text-marca">
+            {i}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto pt-6">
+        {c.preco !== null && (
+          <p className="flex items-baseline gap-3">
+            <span className="font-display text-2xl font-semibold text-chocolate">{formatarPreco(c.preco)}</span>
+            {c.precoDe !== undefined && (
+              <span className="text-sm text-chocolate/45 line-through" aria-label={`De ${formatarPreco(c.precoDe)}`}>
+                {formatarPreco(c.precoDe)}
+              </span>
+            )}
+          </p>
+        )}
+        <a href={whatsappLink(site.mensagens.combo(c.nome))} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-4 !py-3" aria-label={`Pedir ${c.nome} pelo WhatsApp`}>
+          <WhatsAppIcon className="h-4 w-4" />
+          Pedir combo
+        </a>
+      </div>
+    </article>
+  );
+}
+
 export function Menu() {
   const root = useRef<HTMLElement>(null);
 
@@ -114,6 +162,7 @@ export function Menu() {
           stagger: 0.08,
           scrollTrigger: { trigger: q(".menu-title")[0], start: "top 85%" },
         });
+        gsap.from(q(".combo-card"), { y: 60, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: q(".combos")[0], start: "top 85%" } });
         q(".menu-card").forEach((card) => {
           gsap.from(card, { y: 90, opacity: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: card, start: "top 88%" } });
           const img = card.querySelector(".menu-img");
@@ -148,7 +197,7 @@ export function Menu() {
             </h2>
           </div>
           <p className="max-w-sm text-chocolate/70 md:col-span-4 md:col-start-9">
-            Selecione a quantidade e envie o pedido pelo WhatsApp. Valores e disponibilidade são confirmados no atendimento.
+            Escolha a quantidade e envie o pedido pelo WhatsApp. Encomende com pelo menos 3 dias de antecedência.
           </p>
         </header>
 
@@ -157,6 +206,24 @@ export function Menu() {
             <Card key={p.id} p={p} index={i} />
           ))}
         </div>
+
+        {site.combos.length > 0 && (
+          <div className="combos mt-28 md:mt-40" aria-labelledby="combos-titulo">
+            <div className="mb-10 flex flex-col justify-between gap-4 md:mb-14 md:flex-row md:items-end">
+              <div>
+                <p className="eyebrow mb-4 text-marca">Combos</p>
+                <h3 id="combos-titulo" className="font-display text-[clamp(2.2rem,4.4vw,3.6rem)] font-[360] leading-none text-chocolate">
+                  Mais sabores, <em className="text-marca">melhor preço.</em>
+                </h3>
+              </div>
+            </div>
+            <div className="grid gap-6 md:grid-cols-3">
+              {site.combos.map((c) => (
+                <ComboCard key={c.id} c={c} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

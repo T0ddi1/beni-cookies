@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -17,9 +16,6 @@ const instrument = Instrument_Sans({
   subsets: ["latin"],
   display: "swap",
 });
-
-/** Define <html data-motion> antes da pintura: respeita prefers-reduced-motion e aceita ?motion=full|reduce. */
-const MOTION_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search).get("motion");var r=q?q==="reduce":matchMedia("(prefers-reduced-motion: reduce)").matches;document.documentElement.dataset.motion=r?"reduce":"full"}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -55,12 +51,10 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // animação completa sempre (inclusive com "reduzir movimento" ligado no sistema)
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${instrument.variable} antialiased`} data-motion="full" suppressHydrationWarning>
       <body>
-        <Script id="modo-movimento" strategy="beforeInteractive">
-          {MOTION_SCRIPT}
-        </Script>
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
         </a>

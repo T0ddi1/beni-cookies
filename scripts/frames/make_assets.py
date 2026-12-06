@@ -47,17 +47,7 @@ ic.resize((512, 512), Image.LANCZOS).save(PUBLIC.parent / "src" / "app" / "icon.
 ic.resize((180, 180), Image.LANCZOS).save(PUBLIC.parent / "src" / "app" / "apple-icon.png", optimize=True)
 
 # ------------------------------------------------------------------ fotos do cardápio
-beni = Image.open(SOURCE / "beni-ninho-nutella.png").convert("RGB").crop((40, 430, 700, 1090))
-save(beni.resize((800, 800), Image.LANCZOS), "beni-ninho-nutella.webp")
-maos = Image.open(SOURCE / "provisorio-cookie-maos.png").convert("RGB")
-save(maos.resize((900, 1195), Image.LANCZOS), "provisorio-cookie-maos.webp")
-save(maos.crop((0, 150, 904, 1054)).resize((800, 800), Image.LANCZOS), "provisorio-cookie-maos-quadrado.webp")
-rend = Image.open(SOURCE / "provisorio-cookie-render.png").convert("RGB")
-save(rend.crop((700, 400, 1400, 1100)).resize((800, 800), Image.LANCZOS), "provisorio-cookie-gotas.webp")
-save(rend.resize((1200, 1200), Image.LANCZOS), "provisorio-cookie-render.webp", 78)
-ct = Image.open(SOURCE / "provisorio-cookietone.png").convert("RGB")
-save(ct, "provisorio-cookietone.webp", 86)
-save(ct.crop((90, 60, 560, 530)).resize((800, 800), Image.LANCZOS), "provisorio-cookietone-quadrado.webp", 84)
+# fotos do cardápio: recortes das fotos reais em source/catalogo (ver README)
 
 # ------------------------------------------------------------------ Open Graph
 og = Image.new("RGB", (1200, 630), (243, 231, 214))

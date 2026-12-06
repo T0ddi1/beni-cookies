@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-/** Rolagem suave (Lenis) sincronizada com o ScrollTrigger; desativada com prefers-reduced-motion. */
+/** Rolagem suave (Lenis) sincronizada com o ScrollTrigger. */
 export function SmoothScroll() {
   useEffect(() => {
     const onAnchor = (e: MouseEvent) => {

@@ -30,18 +30,13 @@ export default async function Home() {
     ...(site.contato.whatsapp ? { telephone: `+${site.contato.whatsapp.replace(/\D/g, "")}` } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.contato.endereco.rua,
+      streetAddress: `${site.contato.endereco.rua}, ${site.contato.endereco.bairro}`,
       addressLocality: site.contato.endereco.cidade,
       addressRegion: site.contato.endereco.uf,
       postalCode: site.contato.endereco.cep,
       addressCountry: "BR",
     },
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: "09:00",
-      closes: "18:00",
-    },
+    paymentAccepted: "PIX, cartão de débito, cartão de crédito",
     sameAs: [...new Set(site.redes.map((r) => r.url).filter(Boolean))],
     hasMenu: {
       "@type": "Menu",

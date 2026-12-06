@@ -10,8 +10,8 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * O modo de movimento é decidido antes da pintura por um script no <head> (ver layout.tsx):
- * <html data-motion="reduce|full">. Respeita prefers-reduced-motion; `?motion=full` força animações (testes).
+ * Modo de movimento: <html data-motion> (layout.tsx). O site usa sempre "full"; o modo "reduce"
+ * (pôster estático, sem rolagem suave) continua no código caso volte a ser usado.
  */
 export const prefersReducedMotion = () =>
   typeof document !== "undefined" && document.documentElement.dataset.motion === "reduce";

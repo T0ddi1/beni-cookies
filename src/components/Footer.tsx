@@ -50,7 +50,7 @@ export function Footer({ campanhaAtiva, ano }: { campanhaAtiva: boolean; ano: nu
               </li>
             )}
             <li className="text-creme/60">
-              {c.endereco.rua}
+              {c.endereco.rua} · {c.endereco.bairro}
               <br />
               {c.endereco.cidade} – {c.endereco.uf}, {c.endereco.cep}
             </li>

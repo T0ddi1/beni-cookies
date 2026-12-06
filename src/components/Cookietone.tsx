@@ -54,6 +54,9 @@ function OptionCard({
   title,
   desc,
   price,
+  priceText,
+  image,
+  disabled = false,
   icon,
 }: {
   name: string;
@@ -63,15 +66,27 @@ function OptionCard({
   title: string;
   desc: string;
   price: number | null;
+  priceText?: string;
+  image?: string;
+  disabled?: boolean;
   icon?: React.ReactNode;
 }) {
   return (
     <label
-      className={`group relative flex cursor-pointer flex-col rounded-3xl border p-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${
-        checked ? "border-ouro bg-ouro/10 shadow-[0_0_0_1px_rgba(214,173,104,0.6),0_30px_60px_-30px_rgba(214,173,104,0.45)]" : "border-ouro/20 bg-white/[0.03] hover:-translate-y-1 hover:border-ouro/50"
+      className={`group relative flex flex-col rounded-3xl border p-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${
+        disabled
+          ? "cursor-not-allowed border-ouro/10 opacity-45"
+          : checked
+            ? "cursor-pointer border-ouro bg-ouro/10 shadow-[0_0_0_1px_rgba(214,173,104,0.6),0_30px_60px_-30px_rgba(214,173,104,0.45)]"
+            : "cursor-pointer border-ouro/20 bg-white/[0.03] hover:-translate-y-1 hover:border-ouro/50"
       }`}
     >
-      <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)} className="sr-only" />
+      <input type="radio" name={name} value={value} checked={checked && !disabled} disabled={disabled} onChange={() => onChange(value)} className="sr-only" />
+      {image && (
+        <span className="relative -mx-2 -mt-2 mb-5 block aspect-square overflow-hidden rounded-2xl">
+          <Image src={image} alt="" fill sizes="(max-width: 768px) 90vw, 20vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+        </span>
+      )}
       <span className="flex items-start justify-between gap-4">
         <span className="text-ouro-claro">{icon}</span>
         <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition ${checked ? "border-ouro bg-ouro" : "border-ouro/40"}`} aria-hidden>
@@ -80,7 +95,7 @@ function OptionCard({
       </span>
       <span className="font-display mt-4 text-2xl font-[380] leading-tight text-creme">{title}</span>
       <span className="mt-2 text-sm leading-relaxed text-creme/60">{desc}</span>
-      <span className="mt-4 text-sm font-semibold text-ouro-claro">{formatarPreco(price)}</span>
+      <span className="mt-auto pt-4 text-sm font-semibold text-ouro-claro">{priceText ?? formatarPreco(price)}</span>
     </label>
   );
 }
@@ -97,9 +112,19 @@ export function Cookietone() {
   const [nome, setNome] = useState("");
   const [cartao, setCartao] = useState("");
 
+  const todosSabores = Boolean(natal.presentes.find((f) => f.nome === formato)?.todosSabores);
   const mensagem = useMemo(
-    () => mensagemCookietone({ sabor, formato, quantidade, entrega, data, nome, cartao }),
-    [sabor, formato, quantidade, entrega, data, nome, cartao],
+    () =>
+      mensagemCookietone({
+        sabor: todosSabores ? "" : sabor,
+        formato: todosSabores ? `${formato} (os ${natal.sabores.length} sabores)` : formato,
+        quantidade,
+        entrega,
+        data,
+        nome,
+        cartao,
+      }),
+    [sabor, formato, todosSabores, quantidade, entrega, data, nome, cartao],
   );
 
   useGSAP(
@@ -268,11 +293,11 @@ export function Cookietone() {
                 Massa de cookie, <em className="text-ouro-claro">alma de panetone.</em>
               </h3>
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-creme/75">{natal.descricao}</p>
-              {!isPlaceholder(natal.prazoEncomendas) || DEV ? (
+              {!isPlaceholder(natal.aviso) && (
                 <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-ouro/30 px-4 py-2 text-sm text-ouro-claro">
-                  <Sparkle className="h-3 w-3" /> Encomendas até: {natal.prazoEncomendas}
+                  <Sparkle className="h-3 w-3" /> {natal.aviso}
                 </p>
-              ) : null}
+              )}
             </div>
           </div>
 
@@ -297,19 +322,19 @@ export function Cookietone() {
             </div>
 
             <fieldset className="ct-reveal">
-              <legend className="eyebrow mb-5 text-creme/70">1. Sabor</legend>
-              <div className="grid gap-4 md:grid-cols-3">
-                {natal.sabores.map((s) => (
-                  <OptionCard key={s.id} name="sabor" value={s.nome} checked={sabor === s.nome} onChange={setSabor} title={s.nome} desc={s.descricao} price={s.preco} icon={<Sparkle className="h-5 w-5" />} />
+              <legend className="eyebrow mb-5 text-creme/70">1. Formato</legend>
+              <div className="grid gap-4 md:grid-cols-2">
+                {natal.presentes.map((s) => (
+                  <OptionCard key={s.id} name="formato" value={s.nome} checked={formato === s.nome} onChange={setFormato} title={s.nome} desc={s.descricao} price={s.preco} priceText={s.precoTexto} icon={<GiftIcon className="h-8 w-8" />} />
                 ))}
               </div>
             </fieldset>
 
-            <fieldset className="ct-reveal mt-12">
-              <legend className="eyebrow mb-5 text-creme/70">2. Formato para presentear</legend>
-              <div className="grid gap-4 md:grid-cols-3">
-                {natal.presentes.map((s) => (
-                  <OptionCard key={s.id} name="formato" value={s.nome} checked={formato === s.nome} onChange={setFormato} title={s.nome} desc={s.descricao} price={s.preco} icon={<GiftIcon className="h-8 w-8" />} />
+            <fieldset className="ct-reveal mt-12" disabled={todosSabores}>
+              <legend className="eyebrow mb-5 text-creme/70">2. Sabor {todosSabores && <span className="ml-2 normal-case tracking-normal text-ouro-claro">· a box já vem com os {natal.sabores.length} sabores</span>}</legend>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                {natal.sabores.map((s) => (
+                  <OptionCard key={s.id} name="sabor" value={s.nome} checked={sabor === s.nome} onChange={setSabor} title={s.nome} desc={s.descricao} price={s.preco} image={s.imagem} disabled={todosSabores} />
                 ))}
               </div>
             </fieldset>
@@ -337,6 +362,7 @@ export function Cookietone() {
                       </label>
                     ))}
                   </div>
+                  <p className="mt-1 text-xs leading-relaxed text-creme/50">{site.contato.areaEntrega}</p>
                 </fieldset>
                 <label className="grid gap-2 text-sm text-creme/70">
                   Seu nome <span className="sr-only">(opcional)</span>
@@ -359,10 +385,51 @@ export function Cookietone() {
                   <WhatsAppIcon className="h-5 w-5" />
                   Encomende seu Cookietone
                 </button>
-                <p className="mt-3 text-center text-xs text-creme/45">Você revisa e envia a mensagem no WhatsApp. Valores e prazos são confirmados no atendimento.</p>
+                <p className="mt-3 text-center text-xs leading-relaxed text-creme/45">
+                  Você revisa e envia a mensagem no WhatsApp. {site.contato.pagamento}.
+                </p>
               </div>
             </div>
           </form>
+
+          {/* boxes de cookies da edição de Natal */}
+          {natal.boxes.length > 0 && (
+            <div className="mt-28 md:mt-36" aria-labelledby="boxes-titulo">
+              <div className="ct-reveal mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <div>
+                  <p className="eyebrow mb-4 text-ouro">Também no Natal</p>
+                  <h3 id="boxes-titulo" className="font-display text-[clamp(2.2rem,4.4vw,3.8rem)] font-[340] leading-none">
+                    Box <em className="text-ouro-claro">natalinas</em> de cookies
+                  </h3>
+                </div>
+                <p className="max-w-sm text-creme/60">{natal.observacao}</p>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2">
+                {natal.boxes.map((b) => (
+                  <article key={b.id} className="ct-reveal flex gap-5 rounded-[2rem] border border-ouro/20 bg-white/[0.03] p-5 md:gap-7 md:p-7" aria-labelledby={`box-${b.id}`}>
+                    {b.imagem && (
+                      <div className="relative aspect-[285/321] w-28 shrink-0 overflow-hidden rounded-2xl md:w-36">
+                        <Image src={b.imagem} alt={`${b.nome}: caixa de Natal com cookies`} fill sizes="144px" className="object-cover" />
+                      </div>
+                    )}
+                    <div className="flex min-w-0 flex-col">
+                      <h4 id={`box-${b.id}`} className="font-display text-[1.7rem] font-[380] leading-tight text-creme">
+                        {b.nome}
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-creme/65">{b.descricao}</p>
+                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
+                        <span className="font-display text-2xl text-ouro-claro">{formatarPreco(b.preco)}</span>
+                        <a href={whatsappLink(site.mensagens.boxNatal(b.nome))} target="_blank" rel="noopener noreferrer" className="btn btn-gold !px-5 !py-2.5 text-sm" aria-label={`Encomendar ${b.nome} pelo WhatsApp`}>
+                          <WhatsAppIcon className="h-4 w-4" />
+                          Encomendar
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
