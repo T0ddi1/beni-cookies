@@ -10,9 +10,41 @@ declare global {
   }
 }
 
+/** Aceleração e desaceleração suaves para a rolagem dos links do menu. */
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
 /** Rolagem suave (Lenis) sincronizada com o ScrollTrigger. */
 export function SmoothScroll() {
   useEffect(() => {
+    // destino de um clique em andamento: se o layout for recalculado no meio (fim do carregamento,
+    // fontes), a rolagem é refeita para a posição nova da seção
+    let pendente: { el: HTMLElement; ate: number } | null = null;
+
+    const irPara = (el: HTMLElement, inicio = performance.now()) => {
+      const lenis = window.__lenis;
+      // menu do celular aberto: a rolagem fica parada e o Lenis é reativado ao fechar (o que
+      // cancelaria uma rolagem já iniciada) → espera o menu fechar e só então rola
+      if (lenis?.isStopped && performance.now() - inicio < 800) {
+        window.setTimeout(() => irPara(el, inicio), 40);
+        return;
+      }
+      // seções com introdução (ex.: Cookietone) definem onde a rolagem para, em alturas de tela
+      const extra = Number(el.dataset.ancoraVh ?? 0) * window.innerHeight;
+      const alvo = Math.max(0, el.getBoundingClientRect().top + window.scrollY + extra);
+      if (lenis) {
+        const distancia = Math.abs(alvo - lenis.scroll);
+        const duration = Math.min(2.6, Math.max(1.1, 0.9 + distancia / 5200));
+        pendente = { el, ate: performance.now() + duration * 1000 + 300 };
+        lenis.scrollTo(alvo, { duration, easing: easeInOutCubic, force: true, onComplete: () => (pendente = null) });
+      } else {
+        window.scrollTo({ top: alvo, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      }
+    };
+    const onRefresh = () => {
+      if (pendente && performance.now() < pendente.ate) irPara(pendente.el);
+    };
+    ScrollTrigger.addEventListener("refresh", onRefresh);
+
     const onAnchor = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       if (!a) return;
@@ -20,17 +52,22 @@ export function SmoothScroll() {
       const el = id ? document.getElementById(id) : null;
       if (!el) return;
       e.preventDefault();
-      if (window.__lenis) window.__lenis.scrollTo(el, { offset: 0, duration: 1.6 });
-      else el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      irPara(el);
       history.replaceState(null, "", `#${id}`);
       el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });
     };
     document.addEventListener("click", onAnchor);
 
-    if (prefersReducedMotion()) return () => document.removeEventListener("click", onAnchor);
+    if (prefersReducedMotion())
+      return () => {
+        document.removeEventListener("click", onAnchor);
+        ScrollTrigger.removeEventListener("refresh", onRefresh);
+      };
 
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9 });
+    // respectReducedMotion: false — com "reduzir movimento" ligado no sistema o Lenis deixaria
+    // a rolagem e os cliques do menu instantâneos; o site usa sempre a experiência completa
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, respectReducedMotion: false });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => lenis.raf(t * 1000);
@@ -43,6 +80,7 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener("click", onAnchor);
+      ScrollTrigger.removeEventListener("refresh", onRefresh);
       window.removeEventListener("load", refresh);
       gsap.ticker.remove(tick);
       lenis.destroy();

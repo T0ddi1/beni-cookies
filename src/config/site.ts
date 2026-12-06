@@ -141,7 +141,7 @@ export const site = {
       descricao: "Massa amanteigada tradicional, com gotas de chocolate nobre.",
       // preço deduzido do combo do catálogo (R$ 61 cheio − Kinder − Red Ninho − Nuteninho): confirme
       preco: 13.5,
-      imagem: "/images/produtos/tradicional.webp",
+      imagem: "/images/produtos/tradicional-mao.webp",
       imagemAlt: "Cookie tradicional com gotas de chocolate na palma da mão",
       disponibilidade: null,
     },
@@ -156,7 +156,7 @@ export const site = {
       itens: ["Kinder Cremoso", "Red Ninho", "Nuteninho", "Tradicional"],
       preco: 57,
       precoDe: 61,
-      fotos: ["/images/produtos/kinder-cremoso-q.webp", "/images/produtos/red-ninho.webp", "/images/produtos/nuteninho.webp", "/images/produtos/tradicional.webp"],
+      fotos: ["/images/produtos/kinder-cremoso-q.webp", "/images/produtos/red-ninho.webp", "/images/produtos/nuteninho.webp", "/images/produtos/tradicional-mao.webp"],
     },
     {
       id: "combo-premium",
@@ -169,7 +169,7 @@ export const site = {
         "/images/produtos/kinder-cremoso-q.webp",
         "/images/produtos/red-ninho.webp",
         "/images/produtos/nuteninho.webp",
-        "/images/produtos/tradicional.webp",
+        "/images/produtos/tradicional-mao.webp",
         "/images/produtos/pistache.webp",
       ],
     },

@@ -73,7 +73,7 @@ function OptionCard({
 }) {
   return (
     <label
-      className={`group relative flex flex-col rounded-3xl border p-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${
+      className={`group relative flex flex-col rounded-3xl border p-6 transition-all duration-500 ease-[var(--ease-out-expo)] ${image ? "max-sm:grid max-sm:grid-cols-[5.5rem_1fr] max-sm:content-start max-sm:gap-x-4 max-sm:p-4" : ""} ${
         disabled
           ? "cursor-not-allowed border-ouro/10 opacity-45"
           : checked
@@ -83,19 +83,19 @@ function OptionCard({
     >
       <input type="radio" name={name} value={value} checked={checked && !disabled} disabled={disabled} onChange={() => onChange(value)} className="sr-only" />
       {image && (
-        <span className="relative -mx-2 -mt-2 mb-5 block aspect-square overflow-hidden rounded-2xl">
+        <span className="relative -mx-2 -mt-2 mb-5 block aspect-square overflow-hidden rounded-2xl max-sm:row-span-3 max-sm:m-0 max-sm:self-start">
           <Image src={image} alt="" fill sizes="(max-width: 768px) 90vw, 20vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
         </span>
       )}
-      <span className="flex items-start justify-between gap-4">
+      <span className={`flex items-start justify-between gap-4 ${image ? "max-sm:absolute max-sm:right-4 max-sm:top-4" : ""}`}>
         <span className="text-ouro-claro">{icon}</span>
         <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border transition ${checked ? "border-ouro bg-ouro" : "border-ouro/40"}`} aria-hidden>
           <span className={`h-2 w-2 rounded-full bg-vinho transition ${checked ? "scale-100" : "scale-0"}`} />
         </span>
       </span>
-      <span className="font-display mt-4 text-2xl font-[380] leading-tight text-creme">{title}</span>
-      <span className="mt-2 text-sm leading-relaxed text-creme/60">{desc}</span>
-      <span className="mt-auto pt-4 text-sm font-semibold text-ouro-claro">{priceText ?? formatarPreco(price)}</span>
+      <span className={`font-display mt-4 text-2xl font-[380] leading-tight text-creme ${image ? "max-sm:mt-0 max-sm:pr-8 max-sm:text-xl" : ""}`}>{title}</span>
+      <span className={`mt-2 text-sm leading-relaxed text-creme/60 ${image ? "max-sm:mt-1 max-sm:text-[0.8rem] max-sm:leading-snug" : ""}`}>{desc}</span>
+      <span className={`mt-auto pt-4 text-sm font-semibold text-ouro-claro ${image ? "max-sm:col-start-2 max-sm:pt-2" : ""}`}>{priceText ?? formatarPreco(price)}</span>
     </label>
   );
 }
@@ -186,8 +186,9 @@ export function Cookietone() {
     { scope: root },
   );
 
+  // data-ancora-vh: o link "Cookietone" para já na noite de Natal, com o título à vista (não no creme inicial)
   return (
-    <section ref={root} id="cookietone" aria-labelledby="cookietone-titulo" className="relative bg-vinho text-creme">
+    <section ref={root} id="cookietone" data-ancora-vh="0.73" aria-labelledby="cookietone-titulo" className="relative bg-vinho text-creme">
       {/* 1. transição */}
       <div className="ct-intro ct-bokeh-scope relative h-[100svh] animado:h-[240vh]">
         <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
@@ -405,28 +406,36 @@ export function Cookietone() {
                 <p className="max-w-sm text-creme/60">{natal.observacao}</p>
               </div>
               <div className="grid gap-6 md:grid-cols-2">
-                {natal.boxes.map((b) => (
-                  <article key={b.id} className="ct-reveal flex gap-5 rounded-[2rem] border border-ouro/20 bg-white/[0.03] p-5 md:gap-7 md:p-7" aria-labelledby={`box-${b.id}`}>
-                    {b.imagem && (
-                      <div className="relative aspect-[285/321] w-28 shrink-0 overflow-hidden rounded-2xl md:w-36">
-                        <Image src={b.imagem} alt={`${b.nome}: caixa de Natal com cookies`} fill sizes="144px" className="object-cover" />
-                      </div>
-                    )}
-                    <div className="flex min-w-0 flex-col">
-                      <h4 id={`box-${b.id}`} className="font-display text-[1.7rem] font-[380] leading-tight text-creme">
-                        {b.nome}
-                      </h4>
-                      <p className="mt-2 text-sm leading-relaxed text-creme/65">{b.descricao}</p>
-                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
-                        <span className="font-display text-2xl text-ouro-claro">{formatarPreco(b.preco)}</span>
-                        <a href={whatsappLink(site.mensagens.boxNatal(b.nome))} target="_blank" rel="noopener noreferrer" className="btn btn-gold !px-5 !py-2.5 text-sm" aria-label={`Encomendar ${b.nome} pelo WhatsApp`}>
-                          <WhatsAppIcon className="h-4 w-4" />
-                          Encomendar
-                        </a>
-                      </div>
+                {natal.boxes.map((b) => {
+                  const comprar = (cls: string) => (
+                    <div className={`items-center gap-4 ${cls}`}>
+                      <span className="font-display text-2xl text-ouro-claro">{formatarPreco(b.preco)}</span>
+                      <a href={whatsappLink(site.mensagens.boxNatal(b.nome))} target="_blank" rel="noopener noreferrer" className="btn btn-gold !px-5 !py-2.5 text-sm" aria-label={`Encomendar ${b.nome} pelo WhatsApp`}>
+                        <WhatsAppIcon className="h-4 w-4" />
+                        Encomendar
+                      </a>
                     </div>
-                  </article>
-                ))}
+                  );
+                  return (
+                    <article key={b.id} className="ct-reveal rounded-[2rem] border border-ouro/20 bg-white/[0.03] p-5 md:p-7" aria-labelledby={`box-${b.id}`}>
+                      <div className="flex gap-4 md:gap-7">
+                        {b.imagem && (
+                          <div className="relative aspect-[285/321] w-24 shrink-0 self-start overflow-hidden rounded-2xl md:w-36">
+                            <Image src={b.imagem} alt={`${b.nome}: caixa de Natal com cookies`} fill sizes="144px" className="object-cover" />
+                          </div>
+                        )}
+                        <div className="flex min-w-0 flex-col">
+                          <h4 id={`box-${b.id}`} className="font-display text-[1.5rem] font-[380] leading-tight text-creme md:text-[1.7rem]">
+                            {b.nome}
+                          </h4>
+                          <p className="mt-2 text-sm leading-relaxed text-creme/65">{b.descricao}</p>
+                          {comprar("mt-auto hidden pt-4 md:flex")}
+                        </div>
+                      </div>
+                      {comprar("mt-4 flex justify-between md:hidden")}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           )}

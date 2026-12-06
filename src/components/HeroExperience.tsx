@@ -41,6 +41,27 @@ export function HeroExperience() {
       const mm = gsap.matchMedia();
       mm.add({ desktop: MQ.desktop, mobile: MQ.mobile }, (ctx) => {
         const desktop = Boolean(ctx.conditions?.desktop);
+        // celular: o cookie inteiro (início) e a composição final cabem no espaço livre entre o
+        // menu e o texto, em qualquer altura de tela (recalculado a cada refresh/resize)
+        const fit = { y0: 0, s0: 1, yF: 0, sF: 1.22, yM: 0 };
+        const medir = () => {
+          const sec = root.current!;
+          const H = sec.clientHeight;
+          const Hc = (window.innerWidth * 1000) / 760; // canvas mobile: 100vw, quadro 760×1000
+          const topo = (document.querySelector("header nav")?.getBoundingClientRect().bottom ?? 64) + 8;
+          const texto = (q(".hero-copy-box")[0] as HTMLElement | undefined)?.offsetTop ?? H * 0.55;
+          const final = (q(".hero-final")[0] as HTMLElement | undefined)?.offsetTop ?? H * 0.7;
+          // caixa do cookie dentro do quadro (medida nos quadros renderizados): inteiro e final
+          const caber = (base: number, alturaRel: number, centroRel: number, sMax: number) => {
+            const s = Math.max(0.55, Math.min(sMax, (base - topo) / (alturaRel * Hc)));
+            const y = (topo + base) / 2 - H / 2 - s * (centroRel - 0.5) * Hc;
+            return [y, s] as const;
+          };
+          [fit.y0, fit.s0] = caber(texto - 14, 0.49, 0.523, 1.12);
+          [fit.yF, fit.sF] = caber(final - 12, 0.437, 0.528, 1.22);
+          fit.yM = -0.05 * H;
+        };
+        if (!desktop) medir();
         const seq = new FrameSequence(canvas.current!, { basePath: "/frames/cookie", count: FRAMES, version: FRAMES_VERSION });
         void seq.load().then(() => seq.render(director.value));
 
@@ -48,8 +69,10 @@ export function HeroExperience() {
         const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
         tl.fromTo(
           q(".hero-stage"),
-          desktop ? { xPercent: 22, yPercent: 1, scale: 0.98 } : { yPercent: -19, scale: 1 },
-          { xPercent: 0, yPercent: desktop ? -1 : -5, scale: desktop ? 1 : 1.1, duration: 0.24, ease: "power2.inOut" },
+          desktop ? { xPercent: 22, yPercent: 1, scale: 0.98 } : { y: () => fit.y0, scale: () => fit.s0 },
+          desktop
+            ? { xPercent: 0, yPercent: -1, scale: 1, duration: 0.24, ease: "power2.inOut" }
+            : { y: () => fit.yM, scale: 1.1, duration: 0.24, ease: "power2.inOut" },
           0,
         );
         tl.to(q(".hero-copy"), { yPercent: -10, autoAlpha: 0, duration: 0.11, ease: "power1.in" }, 0.01);
@@ -66,7 +89,11 @@ export function HeroExperience() {
           tl.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.035, ease: "power2.out" }, c.from);
           tl.to(el, { autoAlpha: 0, y: -30, duration: 0.03, ease: "power1.in" }, c.to - 0.03);
         });
-        tl.to(q(".hero-stage"), { yPercent: desktop ? -2.5 : -8, scale: desktop ? 0.9 : 1.22, duration: 0.12, ease: "power1.inOut" }, 0.86);
+        tl.to(
+          q(".hero-stage"),
+          desktop ? { yPercent: -2.5, scale: 0.9, duration: 0.12, ease: "power1.inOut" } : { y: () => fit.yF, scale: () => fit.sF, duration: 0.12, ease: "power1.inOut" },
+          0.86,
+        );
         tl.fromTo(q(".hero-final"), { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.07, ease: "power2.out" }, 0.88);
         tl.set({}, {}, 1); // duração total = 1 (progresso da cena)
 
@@ -83,7 +110,13 @@ export function HeroExperience() {
           pin: true,
           anticipatePin: 1,
           onUpdate: (self) => director.set(self.progress),
-          onRefresh: (self) => director.set(self.progress, true),
+          onRefresh: (self) => {
+            if (!desktop) {
+              medir();
+              tl.invalidate();
+            }
+            director.set(self.progress, true);
+          },
         });
 
         // paralaxe sutil com o mouse (somente ponteiro fino)
@@ -157,13 +190,16 @@ export function HeroExperience() {
       <div aria-hidden className="hero-vignette pointer-events-none absolute inset-0 bg-[radial-gradient(90%_80%_at_50%_48%,transparent_55%,rgba(8,4,2,0.55))] opacity-0" />
 
       {/* texto principal */}
-      <div className="hero-copy relative z-10 mx-auto flex h-full max-w-[1320px] flex-col justify-end px-6 pb-14 md:justify-center md:px-10 md:pb-0">
-        <div className="max-w-[600px]">
-          <p className="hero-fade eyebrow mb-4 flex items-center gap-3 text-marca md:mb-6">
-            <span className="h-px w-10 bg-current" aria-hidden />
-            Cookies estilo New York · Sarzedo
+      <div className="hero-copy relative z-10 mx-auto flex h-full max-w-[1320px] flex-col justify-end px-6 pb-14 md:justify-center md:px-10 md:pb-0 baixo:pb-8">
+        <div className="hero-copy-box max-w-[600px]">
+          <p className="hero-fade eyebrow mb-4 flex items-center gap-3 text-marca md:mb-6 baixo:mb-3">
+            <span className="h-px w-10 shrink-0 bg-current" aria-hidden />
+            <span>
+              <span className="max-sm:hidden">Cookies estilo</span>
+              <span className="sm:hidden">Estilo</span> New York · Sarzedo
+            </span>
           </p>
-          <h1 id="hero-titulo" className="font-display text-[clamp(2.6rem,7.4vw,6.4rem)] font-[380] leading-[0.92] text-chocolate">
+          <h1 id="hero-titulo" className="font-display text-[clamp(2.6rem,7.4vw,6.4rem)] font-[380] leading-[0.92] text-chocolate baixo:text-[2.35rem]">
             <span className="line-mask">
               <span className="hero-in">Parta ao meio.</span>
             </span>
@@ -176,10 +212,10 @@ export function HeroExperience() {
               <span className="hero-in">recheio.</span>
             </span>
           </h1>
-          <p className="hero-fade mt-5 max-w-[440px] text-[0.98rem] leading-relaxed text-chocolate/75 md:mt-6 md:text-lg">
+          <p className="hero-fade mt-5 max-w-[440px] text-[0.98rem] leading-relaxed text-chocolate/75 md:mt-6 md:text-lg baixo:mt-3 baixo:text-[0.9rem] baixo:leading-snug">
             Crocantes por fora, absurdamente úmidos e macios por dentro. Escolha seu sabor e peça direto pelo WhatsApp.
           </p>
-          <div className="hero-fade mt-7 flex flex-wrap items-center gap-3 md:mt-8">
+          <div className="hero-fade mt-7 flex flex-wrap items-center gap-3 md:mt-8 baixo:mt-5">
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-primary max-sm:!px-5">
               <WhatsAppIcon className="h-5 w-5" />
               <span className="max-sm:hidden">Fazer meu pedido</span>
@@ -225,7 +261,7 @@ export function HeroExperience() {
               Escolher meu sabor
               <ArrowIcon className="h-4 w-4" />
             </a>
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost text-creme max-sm:hidden">
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost text-creme max-sm:!hidden">
               <WhatsAppIcon className="h-5 w-5" />
               Pedir agora
             </a>
