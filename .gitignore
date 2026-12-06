@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# frames de teste
+scripts/frames/preview/
+__pycache__/
+
+# render CGI (intermediários gerados por scripts/cgi)
+scripts/cgi/cache/
+scripts/cgi/preview/

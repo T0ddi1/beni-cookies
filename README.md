@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Beni Cookies — landing page
 
-## Getting Started
-
-First, run the development server:
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## O que editar (sem mexer no código)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Tudo que é comercial fica em **`src/config/site.ts`**:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Campo | Para quê |
+| --- | --- |
+| `contato.whatsapp` | Número com DDI+DDD, só dígitos (ex.: `5511999998888`). Vazio = o WhatsApp abre para o cliente escolher o contato. |
+| `contato.*`, `redes` | Instagram, cidade, área de entrega, horários, antecedência. |
+| `cardapio` | Sabores, descrições, `preco` (`null` = "Valor sob consulta"), `disponibilidade` (`null` = sem selo), imagem. |
+| `natal` | Campanha do Cookietone: `modo`, datas, sabores, formatos de presente, prazo. |
+| `mensagens` | Textos pré-preenchidos enviados ao WhatsApp. |
 
-## Learn More
+Textos entre colchetes (`[A DEFINIR]`, `[Sabor 2 — a definir]` …) são **placeholders**: substitua antes de divulgar.
 
-To learn more about Next.js, take a look at the following resources:
+### Campanha de Natal (liga/desliga)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `natal.modo = "auto"` → a seção aparece somente entre `natal.inicio` e `natal.fim` (fuso de Brasília).
+  A página é revalidada a cada hora, então em janeiro ela sai do ar sozinha, sem novo build.
+- `"ativo"` / `"inativo"` → força ligado/desligado.
+- A variável de ambiente `CAMPANHA_NATAL=ativo|inativo|auto` tem prioridade sobre o arquivo
+  (útil para desligar pelo painel da hospedagem).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Com a campanha desligada somem: a seção, o link "Cookietone" do menu/rodapé e o botão "Ver o Cookietone".
 
-## Deploy on Vercel
+## Imagens provisórias
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Arquivos `public/images/provisorio-*` e as texturas usadas nos frames vieram das referências enviadas
+(algumas de terceiros). Em desenvolvimento elas aparecem com o selo "Imagem provisória".
+Troque por fotos próprias antes de publicar. A foto real do cookie Beni é `beni-ninho-nutella.webp`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Animações de abertura
+
+### Cookie (CGI renderizado)
+
+A abertura do cookie é uma sequência de 120 quadros **renderizados em 3D com path tracing**
+(Mitsuba 3 + denoise Intel Open Image Denoise), exibida em `<canvas>` conforme o scroll
+(`src/lib/frame-sequence.ts`). Há dois conjuntos com câmera própria: `desktop` (1440×990) e
+`mobile` (760×1000, metades mais próximas e enquadramento vertical).
+
+- **Modelo** (`scripts/cgi/cookie.py`): massa estilo New York gerada por SDF + marching cubes
+  (cristas assadas, poucas fissuras de placa, borda mais tostada), texturas de crosta
+  (albedo caramelizado, rugosidade e craquelado do açúcar) e do miolo, pedaços de chocolate
+  amolecidos ou picados e a cavidade do recheio.
+- **Ruptura**: as metades são a partição de um único volume por um campo 3D, então as duas faces
+  são exatamente complementares e não há emenda com o cookie fechado. A crosta usa as normais do
+  volume inteiro; a ruptura contorna os pedaços de chocolate.
+- **Recheio** (`scripts/cgi/filling.py`): campo volumétrico no espaço do vão, levado ao mundo pelas
+  transformações das duas metades. O recheio é uma massa contínua que se perfura e vira membranas;
+  restam poucos fios viscosos de espessuras diferentes, que rompem um a um. As pontas recuam,
+  pendem e ficam aderidas às faces. O Ninho é mais pastoso e rompe antes.
+- **Timeline** (`scripts/cgi/timeline.py`): câmera, luz (suave → dramática), quebra em "V",
+  abertura tipo livro (as faces giram para a câmera) e migalhas são funções determinísticas do
+  progresso.
+- **Render**: filtro de reconstrução *box*, necessário para o denoise funcionar. Com o filtro
+  gaussiano o ruído fica correlacionado e o OIDN o preserva como se fosse textura.
+- **Na página**: um único canvas persistente; a timeline GSAP (textos, fundo, palco) e o quadro
+  exibido derivam do mesmo progresso amortecido (`Damped`), então tudo reverte junto ao subir.
+
+Para renderizar de novo (≈3 h numa CPU de 8 núcleos):
+
+```bash
+pip install mitsuba scikit-image scipy pyoidn numpy pillow
+cd scripts/cgi
+python cookie.py                  # malhas e texturas do cookie (cache/)
+python render_frames.py preview desktop 0.1 0.5 0.8   # quadros de teste em preview/
+./run_all.sh                      # geometria + render + WebP (desktop e mobile)
+```
+
+Se mudar a quantidade de quadros, atualize `FRAMES` em `HeroExperience.tsx`.
+
+Os quadros são servidos com cache de 1 ano (`next.config.ts`) e a URL leva `?v=` com a versão em
+`src/lib/frames-version.ts`. A exportação (`render_frames.py export`) atualiza essa versão sozinha,
+então um render novo nunca fica preso no cache dos visitantes.
+
+### Cookietone
+
+A revelação do Cookietone é um zoom controlado pelo scroll sobre a foto `natal.imagemAberto`
+(`public/images/cookietone-aberto.webp`). Para trocar, basta substituir a imagem ou o caminho na config.
+
+`scripts/frames/make_assets.py` gera logo transparente, fotos do cardápio e a imagem de Open Graph.
+
+## Acessibilidade e movimento
+
+- `prefers-reduced-motion` é respeitado: sem pin, sem scroll suave, com imagens estáticas no lugar das sequências.
+- Para testar: `?motion=reduce` força o modo reduzido e `?motion=full` força as animações.
+- Navegação por teclado, link "Pular para o conteúdo", rótulos ARIA nos canvas e formulário com `label`s.
+
+## SEO
+
+Metadados e Open Graph em `src/app/layout.tsx`, JSON-LD (`Bakery`) em `src/app/page.tsx`,
+`robots.txt` e `sitemap.xml` gerados automaticamente. Ajuste `site.url` com o domínio real.
