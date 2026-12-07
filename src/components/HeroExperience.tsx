@@ -48,7 +48,8 @@ export function HeroExperience() {
           const sec = root.current!;
           const H = sec.clientHeight;
           const Hc = (window.innerWidth * 1000) / 760; // canvas mobile: 100vw, quadro 760×1000
-          const topo = (document.querySelector("header nav")?.getBoundingClientRect().bottom ?? 64) + 8;
+          // menu no topo (o menu compacto, depois de rolar, é mais baixo: usar sempre a altura maior)
+          const topo = Math.max(document.querySelector("header nav")?.getBoundingClientRect().bottom ?? 0, 82) + 8;
           const texto = (q(".hero-copy-box")[0] as HTMLElement | undefined)?.offsetTop ?? H * 0.55;
           const final = (q(".hero-final")[0] as HTMLElement | undefined)?.offsetTop ?? H * 0.7;
           // caixa do cookie dentro do quadro (medida nos quadros renderizados): inteiro e final
@@ -113,6 +114,10 @@ export function HeroExperience() {
           onRefresh: (self) => {
             if (!desktop) {
               medir();
+              // volta ao estado inicial ANTES de invalidar: senão, se o refresh acontecer com a cena
+              // adiantada (ex.: página que abriu no fim e saltou para o topo), as etapas gravam o
+              // estado final como ponto de partida e o cookie fica "preso" no fim da animação
+              tl.progress(0);
               tl.invalidate();
             }
             director.set(self.progress, true);

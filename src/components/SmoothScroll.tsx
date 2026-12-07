@@ -81,16 +81,29 @@ export function SmoothScroll() {
     window.addEventListener("wheel", marcar, opts);
     window.addEventListener("touchstart", marcar, opts);
     window.addEventListener("keydown", marcar, { once: true });
-    const topo = () => {
-      if (interagiu || pendente) return;
+    const irAoTopo = () => {
       window.scrollTo(0, 0);
       lenis.scrollTo(0, { immediate: true, force: true });
+      // o hero e as demais cenas vão direto ao estado inicial (sem "rebobinar" a animação)
+      ScrollTrigger.refresh();
+    };
+    const topo = () => {
+      if (interagiu || pendente) return;
+      irAoTopo();
     };
     topo();
+    // celular: ao reabrir uma aba que o navegador guardou congelada (bfcache), a página voltaria
+    // onde estava (ex.: no fim da animação); reabrir sempre começa do início
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      pendente = null;
+      irAoTopo();
+    };
+    window.addEventListener("pageshow", onPageShow);
     // recalcula gatilhos depois que fontes e imagens carregam
     const refresh = () => {
-      ScrollTrigger.refresh();
-      topo();
+      if (!interagiu && !pendente) irAoTopo();
+      else ScrollTrigger.refresh();
     };
     window.addEventListener("load", refresh);
     document.fonts?.ready.then(refresh);
@@ -99,6 +112,7 @@ export function SmoothScroll() {
       document.removeEventListener("click", onAnchor);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       window.removeEventListener("load", refresh);
+      window.removeEventListener("pageshow", onPageShow);
       window.removeEventListener("wheel", marcar);
       window.removeEventListener("touchstart", marcar);
       window.removeEventListener("keydown", marcar);

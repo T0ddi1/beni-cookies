@@ -67,7 +67,7 @@ export class FrameSequence {
       }
     };
     push(0);
-    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) push(i);
+    for (const step of [32, 16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) push(i);
     push(count - 1);
     this.queue = out;
   }
@@ -75,7 +75,7 @@ export class FrameSequence {
   /** Próximo quadro a baixar: perto da posição atual, se faltar; senão, a fila padrão. */
   private next(): number | undefined {
     const cur = Math.round(this.progress * (this.opts.count - 1));
-    for (let d = 0; d <= 6; d++) {
+    for (let d = 0; d <= 10; d++) {
       for (const i of [cur + d, cur - d]) {
         const k = this.queue.indexOf(i);
         if (k >= 0) return this.queue.splice(k, 1)[0];
