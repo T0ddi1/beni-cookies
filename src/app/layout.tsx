@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
 import { site } from "@/config/site";
+import Script from "next/script";
 import "./globals.css";
+
+/** Antes de tudo: tira o "#secao" do endereço e desliga a restauração de rolagem do navegador,
+ * para a página abrir sempre no começo (o SmoothScroll garante o topo depois do carregamento). */
+const INICIO_NO_TOPO = `(function(){try{history.scrollRestoration="manual";if(location.hash){history.replaceState(null,"",location.pathname+location.search)}}catch(e){}})();`;
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -55,6 +60,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${fraunces.variable} ${instrument.variable} antialiased`} data-motion="full" suppressHydrationWarning>
       <body>
+        <Script id="inicio-no-topo" strategy="beforeInteractive">
+          {INICIO_NO_TOPO}
+        </Script>
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
         </a>

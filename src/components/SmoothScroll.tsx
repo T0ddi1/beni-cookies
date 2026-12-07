@@ -53,7 +53,7 @@ export function SmoothScroll() {
       if (!el) return;
       e.preventDefault();
       irPara(el);
-      history.replaceState(null, "", `#${id}`);
+      // o endereço não ganha "#secao": reabrir ou compartilhar o link sempre começa no topo
       el.setAttribute("tabindex", "-1");
       el.focus({ preventScroll: true });
     };
@@ -73,8 +73,25 @@ export function SmoothScroll() {
     const tick = (t: number) => lenis.raf(t * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    // a página sempre abre no começo (link com "#secao", recarregar, voltar ao app no celular),
+    // a não ser que o visitante já tenha começado a rolar
+    let interagiu = false;
+    const marcar = () => (interagiu = true);
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener("wheel", marcar, opts);
+    window.addEventListener("touchstart", marcar, opts);
+    window.addEventListener("keydown", marcar, { once: true });
+    const topo = () => {
+      if (interagiu || pendente) return;
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true, force: true });
+    };
+    topo();
     // recalcula gatilhos depois que fontes e imagens carregam
-    const refresh = () => ScrollTrigger.refresh();
+    const refresh = () => {
+      ScrollTrigger.refresh();
+      topo();
+    };
     window.addEventListener("load", refresh);
     document.fonts?.ready.then(refresh);
 
@@ -82,6 +99,9 @@ export function SmoothScroll() {
       document.removeEventListener("click", onAnchor);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       window.removeEventListener("load", refresh);
+      window.removeEventListener("wheel", marcar);
+      window.removeEventListener("touchstart", marcar);
+      window.removeEventListener("keydown", marcar);
       gsap.ticker.remove(tick);
       lenis.destroy();
       delete window.__lenis;
