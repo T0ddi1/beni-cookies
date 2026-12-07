@@ -9,7 +9,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { ArrowDown, ArrowIcon, WhatsAppIcon } from "./icons";
 
 /** Quadros renderizados (CGI) em public/frames/cookie/{desktop,mobile}. */
-const FRAMES = 120;
+const FRAMES = 239; // 2× os 120 originais: os quadros pares são os mesmos, os ímpares ficam entre eles
 const V = `?v=${FRAMES_VERSION}`;
 
 /** Momentos da narrativa, em progresso 0..1 da cena (iguais aos da timeline do render). */

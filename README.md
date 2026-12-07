@@ -46,7 +46,7 @@ Para trocar uma foto, substitua o arquivo mantendo o nome ou altere o caminho em
 
 ### Cookie (CGI renderizado)
 
-A abertura do cookie é uma sequência de 120 quadros **renderizados em 3D com path tracing**
+A abertura do cookie é uma sequência de 239 quadros **renderizados em 3D com path tracing**
 (Mitsuba 3 + denoise Intel Open Image Denoise), exibida em `<canvas>` conforme o scroll
 (`src/lib/frame-sequence.ts`). Há dois conjuntos com câmera própria: `desktop` (1440×990) e
 `mobile` (760×1000, metades mais próximas e enquadramento vertical).

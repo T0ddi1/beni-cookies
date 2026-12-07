@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 export PYTHONIOENCODING=utf-8
-N=${N:-120}
+N=${N:-239}
 for P in desktop mobile; do
   SPP=28; [ "$P" = mobile ] && SPP=26
   python render_frames.py geometry $P $N 6
